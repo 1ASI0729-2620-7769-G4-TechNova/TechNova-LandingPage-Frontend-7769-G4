@@ -4,13 +4,14 @@ import {BaseResource, BaseResponse} from '../../shared/infrastructure/base-respo
  * User account as exchanged with the API.
  */
 export interface UserAccountResource extends BaseResource {
-  email: string;
-  password?: string;
+  /** The email address of the account. */
+  username: string;
   firstName: string;
   lastName: string;
   status: string;
   accountType?: string;
   businessName?: string;
+  roles?: string[];
 }
 
 /**

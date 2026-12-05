@@ -2,7 +2,7 @@ import {expect, Page, test} from '@playwright/test';
 
 const API_URL = 'http://localhost:8080/api/v1';
 
-/** Seeded accounts of the backend (`seed/compat-seed.json`). */
+/** Seeded accounts of the backend (`seed/iam-users.json`). */
 const ADMIN = {email: 'admin@washtrack.com', password: 'admin123'};
 const OPERATOR = {email: 'operator@washtrack.com', password: 'operator123'};
 const CLIENT_ID = 4;
@@ -26,6 +26,10 @@ function failOnApiErrors(page: Page) {
   });
   return () => expect(failures, 'backend calls that failed').toEqual([]);
 }
+
+test('the API refuses calls without a token', async ({request}) => {
+  expect((await request.get(`${API_URL}/orders`)).status()).toBe(401);
+});
 
 test('rejects a wrong password', async ({page}) => {
   await page.goto('/sign-in');
