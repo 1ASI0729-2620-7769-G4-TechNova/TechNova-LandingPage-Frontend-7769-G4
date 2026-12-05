@@ -13,7 +13,7 @@ export class UserAccountAssembler
   toEntityFromResource(resource: UserAccountResource): UserAccount {
     return new UserAccount(
       resource.id,
-      resource.email,
+      resource.username,
       resource.firstName,
       resource.lastName,
       resource.status as UserStatus,
@@ -25,7 +25,7 @@ export class UserAccountAssembler
   toResourceFromEntity(entity: UserAccount): UserAccountResource {
     return {
       id: entity.id,
-      email: entity.email,
+      username: entity.email,
       firstName: entity.firstName,
       lastName: entity.lastName,
       status: entity.status,

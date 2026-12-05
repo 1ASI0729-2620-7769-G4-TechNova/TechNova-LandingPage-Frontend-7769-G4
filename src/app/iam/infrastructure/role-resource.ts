@@ -4,8 +4,9 @@ import {BaseResource, BaseResponse} from '../../shared/infrastructure/base-respo
  * Role as exchanged with the API.
  */
 export interface RoleResource extends BaseResource {
+  /** Spring Security authority, e.g. ROLE_ADMIN. */
   name: string;
-  permissions: string[];
+  permissions?: string[];
 }
 
 /**

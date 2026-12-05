@@ -11,6 +11,20 @@ import {SignUpResource} from '../infrastructure/user-account-resource';
 
 const SESSION_KEY = 'washtrack.session';
 const ADMIN_ROLE = 'ADMIN';
+/** Role every account gets on sign-up; it says nothing about the job, so it is never shown as the main role. */
+const DEFAULT_ROLE = 'USER';
+
+/**
+ * Bearer token of the stored session. Read from storage, not from the store, so the HTTP
+ * interceptor does not depend on the store (whose constructor already makes HTTP calls).
+ */
+export function sessionToken(): string {
+  try {
+    return JSON.parse(localStorage.getItem(SESSION_KEY) ?? '{}').token ?? '';
+  } catch {
+    return '';
+  }
+}
 
 /**
  * Application state of the IAM bounded context (session, users, roles and assignments).
@@ -42,7 +56,7 @@ export class IamStore {
   /** Translation key of the first role assigned to the signed-in user. */
   readonly primaryRoleKey = computed(() => {
     const user = this.currentUserSignal();
-    const role = user ? this.rolesOfUser(user.id)[0] : undefined;
+    const role = user ? this.rolesOfUser(user.id).find(r => r.name !== DEFAULT_ROLE) : undefined;
     if (role) return `iam.roles.${role.name}`;
     return `iam.account-type.${user ? user.accountType : 'CLIENT'}`;
   });
@@ -55,8 +69,8 @@ export class IamStore {
   signIn(email: string, password: string, accountType: AccountType, onSuccess?: () => void): void {
     this.errorsSignal.set([]);
     this.api.signIn(email, password, accountType).subscribe({
-      next: user => {
-        this.startSession(user, `fake-jwt-token-${user.id}`);
+      next: ({user, token}) => {
+        this.startSession(user, token);
         onSuccess?.();
       },
       error: (e: Error) => this.errorsSignal.set([e.message])
@@ -81,15 +95,6 @@ export class IamStore {
     if (!user) return;
     this.errorsSignal.set([]);
     this.api.changePassword(user.id, currentPassword, newPassword).subscribe({
-      next: () => onSuccess?.(),
-      error: (e: Error) => this.errorsSignal.set([e.message])
-    });
-  }
-
-  /** Sets a new password for an account identified by its email (simulated recovery). */
-  resetPassword(email: string, newPassword: string, onSuccess?: () => void): void {
-    this.errorsSignal.set([]);
-    this.api.resetPassword(email, newPassword).subscribe({
       next: () => onSuccess?.(),
       error: (e: Error) => this.errorsSignal.set([e.message])
     });

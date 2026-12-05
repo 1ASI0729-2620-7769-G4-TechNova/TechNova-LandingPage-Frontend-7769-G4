@@ -8,11 +8,11 @@ import {RoleResource, RolesResponse} from './role-resource';
 export class RoleAssembler implements BaseAssembler<Role, RoleResource, RolesResponse> {
 
   toEntityFromResource(resource: RoleResource): Role {
-    return new Role(resource.id, resource.name, resource.permissions ?? []);
+    return new Role(resource.id, resource.name.replace(/^ROLE_/, ''), resource.permissions ?? []);
   }
 
   toResourceFromEntity(entity: Role): RoleResource {
-    return {id: entity.id, name: entity.name, permissions: entity.permissions};
+    return {id: entity.id, name: `ROLE_${entity.name}`, permissions: entity.permissions};
   }
 
   toEntitiesFromResponse(response: RolesResponse): Role[] {

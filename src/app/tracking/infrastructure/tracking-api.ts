@@ -86,10 +86,11 @@ export class TrackingApi extends BaseApi {
     );
   }
 
+  /** The API has no orderId filter on trackings, so the match is done here. */
   private findByOrderId(orderId: number): Observable<OrderTracking | null> {
-    return this.http.get<OrderTrackingResource[]>(`${environment.apiBaseUrl}/orderTrackings`,
-      {params: {orderId}}).pipe(
-      map(list => list.length > 0 ? this.trackingAssembler.toEntityFromResource(list[0]) : null)
+    return this.http.get<OrderTrackingResource[]>(`${environment.apiBaseUrl}/orderTrackings`).pipe(
+      map(list => list.find(resource => resource.orderId === orderId)),
+      map(resource => resource ? this.trackingAssembler.toEntityFromResource(resource) : null)
     );
   }
 
