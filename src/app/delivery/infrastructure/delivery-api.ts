@@ -34,12 +34,12 @@ export class DeliveryApi extends BaseApi {
     if (new Date(delivery.scheduledAt).getTime() < Date.now() - 60_000) {
       return throwError(() => new Error('delivery.errors.past-date'));
     }
-    const base = `${environment.apiBaseUrl}/deliveries`;
-    return this.http.post<DeliveryResource>(base, {
-      orderId: delivery.orderId, customerName: delivery.customerName, type: delivery.type,
-      address: delivery.address, scheduledAt: delivery.scheduledAt
-    }).pipe(
-      switchMap(created => this.assignDriver(created, delivery.driverName)),
+    // One request with the driver: if the driver is busy, the API saves nothing.
+    return this.driverIdByName(delivery.driverName).pipe(
+      switchMap(driverId => this.http.post<DeliveryResource>(`${environment.apiBaseUrl}/deliveries`, {
+        orderId: delivery.orderId, customerName: delivery.customerName, type: delivery.type,
+        address: delivery.address, scheduledAt: delivery.scheduledAt, driverId
+      })),
       map(resource => this.deliveryAssembler.toEntityFromResource(resource))
     );
   }
@@ -55,13 +55,10 @@ export class DeliveryApi extends BaseApi {
   }
 
   /** The API assigns drivers by id, while the schedule form picks them by name. */
-  private assignDriver(created: DeliveryResource, driverName: string): Observable<DeliveryResource> {
-    if (!driverName) return of(created);
+  private driverIdByName(driverName: string): Observable<number | null> {
+    if (!driverName) return of(null);
     return this.http.get<{ id: number; name: string }[]>(`${environment.apiBaseUrl}/drivers`).pipe(
-      map(drivers => drivers.find(driver => driver.name === driverName)),
-      switchMap(driver => driver
-        ? this.http.patch<DeliveryResource>(`${environment.apiBaseUrl}/deliveries/${created.id}`, {driverId: driver.id})
-        : of(created))
+      map(drivers => drivers.find(driver => driver.name === driverName)?.id ?? null)
     );
   }
 }

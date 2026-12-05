@@ -29,6 +29,7 @@
     "fields": {
       "email": "Correo electrónico",
       "password": "Contraseña",
+      "current-password": "Contraseña actual",
       "new-password": "Nueva contraseña",
       "confirm-password": "Confirmar contraseña",
       "first-name": "Nombres",
