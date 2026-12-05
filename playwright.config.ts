@@ -5,6 +5,8 @@ import {resolve} from 'node:path';
 const backendDir = resolve(process.env['BACKEND_DIR'] ?? '../TechNova-Backend-7769-G4');
 const mavenWrapper = resolve(backendDir, process.platform === 'win32' ? 'mvnw.cmd' : 'mvnw');
 const reuseExistingServer = !process.env['CI'];
+/** Set E2E_BASE_URL (and E2E_API_URL) to check a deployed site instead of starting local servers. */
+const deployedUrl = process.env['E2E_BASE_URL'];
 
 /**
  * End-to-end tests: starts the real backend and the Angular app, then drives the app in Chromium.
@@ -17,12 +19,12 @@ export default defineConfig({
   workers: 1,
   reporter: [['list'], ['html', {open: 'never'}]],
   use: {
-    baseURL: 'http://localhost:4300',
+    baseURL: deployedUrl ?? 'http://localhost:4300',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure'
   },
   projects: [{name: 'chromium', use: {...devices['Desktop Chrome']}}],
-  webServer: [
+  webServer: deployedUrl ? undefined : [
     {
       // In-memory H2 in PostgreSQL mode (as the backend's own tests do): no database server needed.
       command: `"${mavenWrapper}" -q spring-boot:run -Dspring-boot.run.useTestClasspath=true`,
