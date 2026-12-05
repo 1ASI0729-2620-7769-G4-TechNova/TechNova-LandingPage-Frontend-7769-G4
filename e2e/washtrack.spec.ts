@@ -97,12 +97,13 @@ for (const run of [1, 2]) test(`order ${run} goes from registration to home deli
   await test.step('receive it in the laundry', async () => {
     await page.goto('/operations/reception');
     const receptionRow = page.getByRole('row').filter({hasText: orderNumber});
-    // The app starts the tracking after the reception; leaving the page earlier would cancel it.
-    const trackingStarted = page.waitForResponse(response =>
-      response.url().endsWith('/orderTrackings') && response.request().method() === 'POST');
     await receptionRow.getByRole('button', {name: 'Receive'}).click();
     await expect(receptionRow).toHaveCount(0);
-    expect((await trackingStarted).ok()).toBe(true);
+  });
+
+  await test.step('the tracking starts with the reception, even if the page is left right away', async () => {
+    await page.goto('/tracking');
+    await expect(page.getByRole('row').filter({hasText: orderNumber})).toContainText('Received');
   });
 
   orderRow = page.getByRole('row').filter({hasText: orderNumber});
