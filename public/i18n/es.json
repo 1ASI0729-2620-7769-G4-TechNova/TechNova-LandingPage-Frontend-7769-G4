@@ -17,8 +17,8 @@
     },
     "forgot": {
       "title": "Recuperar Contraseña",
-      "subtitle": "Ingresa tu correo para restablecer el acceso",
-      "submit": "Enviar instrucciones",
+      "subtitle": "Recupera el acceso a tu cuenta",
+      "contact-admin": "Por seguridad, las contraseñas no se restablecen desde esta pantalla. Pide al administrador de tu lavandería que restablezca tu acceso y luego cambia la contraseña desde tu perfil.",
       "back": "Volver al inicio de sesión"
     },
     "account-type": {
@@ -79,6 +79,7 @@
       "ADMIN": "Administrador",
       "OPERATOR": "Operador",
       "DRIVER": "Repartidor",
+      "USER": "Usuario",
       "NONE": "Sin rol asignado",
       "assign": "Asignar rol",
       "revoke": "Quitar rol",
