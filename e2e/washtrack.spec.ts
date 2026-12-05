@@ -1,6 +1,6 @@
 import {expect, Page, test} from '@playwright/test';
 
-const API_URL = 'http://localhost:8080/api/v1';
+const API_URL = process.env['E2E_API_URL'] ?? 'http://localhost:8080/api/v1';
 
 /** Seeded accounts of the backend (`seed/iam-users.json`). */
 const ADMIN = {email: 'admin@washtrack.com', password: 'admin123'};
@@ -62,6 +62,7 @@ test('every main screen loads its data from the backend', async ({page}) => {
 
 // Twice: the second order checks that each order keeps its own tracking.
 for (const run of [1, 2]) test(`order ${run} goes from registration to home delivery`, async ({page}) => {
+  test.skip(!!process.env['E2E_BASE_URL'], 'creates real orders: run it only against the local servers');
   const expectNoApiErrors = failOnApiErrors(page);
   const garment = `E2E shirt ${Date.now()}`;
   await signIn(page, OPERATOR);
@@ -96,8 +97,12 @@ for (const run of [1, 2]) test(`order ${run} goes from registration to home deli
   await test.step('receive it in the laundry', async () => {
     await page.goto('/operations/reception');
     const receptionRow = page.getByRole('row').filter({hasText: orderNumber});
+    // The app starts the tracking after the reception; leaving the page earlier would cancel it.
+    const trackingStarted = page.waitForResponse(response =>
+      response.url().endsWith('/orderTrackings') && response.request().method() === 'POST');
     await receptionRow.getByRole('button', {name: 'Receive'}).click();
     await expect(receptionRow).toHaveCount(0);
+    expect((await trackingStarted).ok()).toBe(true);
   });
 
   orderRow = page.getByRole('row').filter({hasText: orderNumber});
