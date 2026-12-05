@@ -63,37 +63,6 @@ export class TrackingApi extends BaseApi {
     return next ? this.advanceUntil(tracking, next) : throwError(() => new Error('tracking.errors.already-delivered'));
   }
 
-  /**
-   * Starts the tracking of an order in the first stage and notifies the customer.
-   * Does nothing when the order is already being tracked.
-   */
-  startTracking(orderId: number, orderNumber: string, customerId: number): Observable<OrderTracking> {
-    return this.findByOrderId(orderId).pipe(
-      switchMap(existing => existing ? of(existing) : this.verifyRecipient(customerId).pipe(
-        switchMap(() => this.http.post<OrderTrackingResource>(`${environment.apiBaseUrl}/orderTrackings`,
-          {orderId, orderNumber, customerId})),
-        map(resource => this.trackingAssembler.toEntityFromResource(resource))))
-    );
-  }
-
-  /**
-   * Moves a tracked order forward to the given stage (skipping the ones in between).
-   * Does nothing when the order is not tracked or it already reached that stage.
-   */
-  moveToStage(orderId: number, stage: OrderStage): Observable<OrderTracking | null> {
-    return this.findByOrderId(orderId).pipe(
-      switchMap(tracking => tracking ? this.advanceUntil(tracking, stage) : of(null))
-    );
-  }
-
-  /** The API has no orderId filter on trackings, so the match is done here. */
-  private findByOrderId(orderId: number): Observable<OrderTracking | null> {
-    return this.http.get<OrderTrackingResource[]>(`${environment.apiBaseUrl}/orderTrackings`).pipe(
-      map(list => list.find(resource => resource.orderId === orderId)),
-      map(resource => resource ? this.trackingAssembler.toEntityFromResource(resource) : null)
-    );
-  }
-
   private verifyRecipient(customerId: number): Observable<unknown> {
     return this.http.get(`${environment.apiBaseUrl}/users/${customerId}`).pipe(
       catchError(() => throwError(() => new Error('tracking.errors.recipient-not-found')))

@@ -1,7 +1,7 @@
 import {Routes} from '@angular/router';
 import {Home} from './shared/presentation/views/home/home';
 import {adminGuard, authGuard} from './iam/application/iam.guards';
-import {iamAdminRoutes, iamPublicRoutes} from './iam/presentation/iam.routes';
+import {iamAccountRoutes, iamAdminRoutes, iamPublicRoutes} from './iam/presentation/iam.routes';
 import {billingRoutes} from './billing/presentation/billing.routes';
 import {deliveryRoutes} from './delivery/presentation/delivery.routes';
 import {trackingRoutes} from './tracking/presentation/tracking.routes';
@@ -20,6 +20,7 @@ const baseTitle = 'WashTrack';
  */
 export const routes: Routes = [
   ...iamPublicRoutes,
+  ...iamAccountRoutes,
   {path: 'home',  component: Home,         canActivate: [authGuard], title: `${baseTitle} - Home`},
   {path: 'about', loadComponent: about,    canActivate: [authGuard], title: `${baseTitle} - About`},
   {path: 'iam',   canActivate: [adminGuard], children: iamAdminRoutes},
