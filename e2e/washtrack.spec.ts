@@ -7,9 +7,9 @@ const ADMIN = {email: 'admin@washtrack.com', password: 'admin123'};
 const OPERATOR = {email: 'operator@washtrack.com', password: 'operator123'};
 const CLIENT_ID = 4;
 
-async function signIn(page: Page, account: {email: string; password: string}) {
+async function signIn(page: Page, account: {email: string; password: string}, accountType = 'Laundry') {
   await page.goto('/sign-in');
-  await page.getByRole('radio', {name: 'Laundry'}).click();
+  await page.getByRole('radio', {name: accountType}).click();
   await page.getByLabel('Email address').fill(account.email);
   await page.getByLabel('Password', {exact: true}).fill(account.password);
   await page.getByRole('button', {name: 'Sign In'}).click();
@@ -57,6 +57,34 @@ test('every main screen loads its data from the backend', async ({page}) => {
       await expect(page.getByRole('alert')).toHaveCount(0);
     });
   }
+  expectNoApiErrors();
+});
+
+test('a client signs up, signs in and changes the password', async ({page}) => {
+  test.skip(!!process.env['E2E_BASE_URL'], 'creates a real account: run it only against the local servers');
+  const expectNoApiErrors = failOnApiErrors(page);
+  const account = {email: `e2e.${Date.now()}@email.com`, password: 'Secret123'};
+
+  await page.goto('/sign-up');
+  await page.getByRole('radio', {name: 'Client'}).click();
+  await page.getByLabel('First name').fill('Eva');
+  await page.getByLabel('Last name').fill('Prueba');
+  await page.getByLabel('Email address').fill(account.email);
+  await page.getByLabel('Password', {exact: true}).fill(account.password);
+  await page.getByLabel('Confirm password').fill(account.password);
+  await page.getByRole('button', {name: 'Sign Up'}).click();
+  await expect(page).toHaveURL(/\/sign-in\?notice=registered$/);
+
+  await signIn(page, account, 'Client');
+  await page.getByRole('link', {name: 'Change password'}).click();
+  await page.getByLabel('Current password').fill(account.password);
+  await page.getByLabel('New password').fill('Renewed456');
+  await page.getByLabel('Confirm password').fill('Renewed456');
+  await page.getByRole('button', {name: 'Update password'}).click();
+  await expect(page.getByText('Your password was updated.')).toBeVisible();
+
+  await page.getByRole('button', {name: 'Sign out'}).click();
+  await signIn(page, {...account, password: 'Renewed456'}, 'Client');
   expectNoApiErrors();
 });
 
